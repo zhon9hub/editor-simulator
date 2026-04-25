@@ -1,0 +1,2084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑模拟器 - 终极版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            /* === 科技暗黑调色板 === */
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-tertiary: #21262d;
+            --bg-hover: #30363d;
+            --border-primary: #30363d;
+            --border-highlight: #484f58;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --text-muted: #6e7681;
+            --text-bright: #f0f6fc;
+
+            /* === 科技霓虹强调色 === */
+            --accent-blue: #58a6ff;
+            --accent-blue-glow: rgba(88, 166, 255, 0.25);
+            --accent-cyan: #39d0d8;
+            --accent-cyan-glow: rgba(57, 208, 216, 0.25);
+            --accent-green: #3fb950;
+            --accent-green-glow: rgba(63, 185, 80, 0.25);
+            --accent-amber: #d29922;
+            --accent-amber-glow: rgba(210, 153, 34, 0.25);
+            --accent-red: #f85149;
+            --accent-red-glow: rgba(248, 81, 73, 0.25);
+            --accent-purple: #a371f7;
+            --accent-purple-glow: rgba(163, 113, 247, 0.25);
+            --accent-pink: #f778ba;
+            --accent-pink-glow: rgba(247, 120, 186, 0.25);
+
+            /* === 层级深度 === */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+            --shadow-glow-blue: 0 0 20px rgba(88, 166, 255, 0.15);
+            --shadow-glow-red: 0 0 20px rgba(248, 81, 73, 0.2);
+
+            /* === 尺寸 === */
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-xl: 18px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ============ 字体层级 ============ */
+        .font-display { font-size: 24px; font-weight: 700; letter-spacing: -0.5px; }
+        .font-title  { font-size: 16px; font-weight: 600; letter-spacing: 0.3px; }
+        .font-sub    { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+        .font-body   { font-size: 14px; font-weight: 400; line-height: 1.7; }
+        .font-small  { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+        .font-tiny   { font-size: 11px; font-weight: 400; color: var(--text-muted); letter-spacing: 0.5px; text-transform: uppercase; }
+        .font-mono   { font-family: 'JetBrains Mono', 'SF Mono', Consolas, monospace; }
+
+        /* ============ 通用组件 ============ */
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .panel-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 16px 10px;
+            border-bottom: 1px solid var(--border-primary);
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .panel-header i {
+            color: var(--accent-blue);
+            font-size: 14px;
+        }
+        .panel-body {
+            padding: 12px 16px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            font-weight: 500;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .badge-blue   { background: rgba(88, 166, 255, 0.12); color: var(--accent-blue); border: 1px solid rgba(88, 166, 255, 0.2); }
+        .badge-green  { background: rgba(63, 185, 80, 0.12); color: var(--accent-green); border: 1px solid rgba(63, 185, 80, 0.2); }
+        .badge-amber  { background: rgba(210, 153, 34, 0.12); color: var(--accent-amber); border: 1px solid rgba(210, 153, 34, 0.2); }
+        .badge-red    { background: rgba(248, 81, 73, 0.12); color: var(--accent-red); border: 1px solid rgba(248, 81, 73, 0.2); }
+        .badge-purple { background: rgba(163, 113, 247, 0.12); color: var(--accent-purple); border: 1px solid rgba(163, 113, 247, 0.2); }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.18s ease;
+            font-family: inherit;
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+        .btn:hover { background: var(--bg-hover); transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn-blue {
+            background: linear-gradient(135deg, rgba(88,166,255,0.2), rgba(88,166,255,0.1));
+            border-color: rgba(88,166,255,0.3);
+            color: var(--accent-blue);
+        }
+        .btn-blue:hover { background: linear-gradient(135deg, rgba(88,166,255,0.35), rgba(88,166,255,0.2)); box-shadow: var(--shadow-glow-blue); }
+        .btn-green {
+            background: linear-gradient(135deg, rgba(63,185,80,0.2), rgba(63,185,80,0.1));
+            border-color: rgba(63,185,80,0.3);
+            color: var(--accent-green);
+        }
+        .btn-green:hover { background: linear-gradient(135deg, rgba(63,185,80,0.35), rgba(63,185,80,0.2)); box-shadow: var(--shadow-glow-red); }
+        .btn-red {
+            background: linear-gradient(135deg, rgba(248,81,73,0.15), rgba(248,81,73,0.05));
+            border-color: rgba(248,81,73,0.3);
+            color: var(--accent-red);
+        }
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-primary);
+        }
+        .btn-ghost:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        .progress-blue   { background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan)); }
+        .progress-green  { background: linear-gradient(90deg, var(--accent-green), #56d364); }
+        .progress-red    { background: linear-gradient(90deg, var(--accent-red), #ff7b72); }
+        .progress-amber  { background: linear-gradient(90deg, var(--accent-amber), #e3b341); }
+        .progress-purple { background: linear-gradient(90deg, var(--accent-purple), #bc8cff); }
+
+        /* ============ 滚动条 ============ */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--border-highlight); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+        /* ============ 动画 ============ */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes glowPulse { 0%, 100% { box-shadow: 0 0 8px var(--accent-blue-glow); } 50% { box-shadow: 0 0 20px var(--accent-blue-glow); } }
+        @keyframes stressPulse { 0%, 100% { box-shadow: 0 0 8px var(--accent-red-glow); } 50% { box-shadow: 0 0 20px var(--accent-red-glow); } }
+        @keyframes borderGlow {
+            0% { border-color: rgba(88,166,255,0.2); }
+            50% { border-color: rgba(88,166,255,0.5); }
+            100% { border-color: rgba(88,166,255,0.2); }
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes scanline {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 1; }
+            30% { opacity: 0.4; }
+        }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        .slide-up { animation: slideUp 0.3s ease-out; }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        .float-anim { animation: float 4s ease-in-out infinite; }
+
+        /* ============ 错误标记 ============ */
+        .token { position: relative; }
+        .error-typo { }
+        .error-grammar { }
+        .error-punctuation { }
+        .error-logic { }
+        .error-style { }
+
+
+        @keyframes stressShake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+            20%, 40%, 60%, 80% { transform: translateX(4px); }
+        }
+        .stress-shake { animation: stressShake 0.5s ease-in-out; }
+        .stress-pulse { animation: stressPulse 1.5s infinite; }
+
+        /* ============ 扫描线特效 ============ */
+        .scanline-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0,0,0,0.03) 2px,
+                rgba(0,0,0,0.03) 4px
+            );
+        }
+
+        /* ============ 模态框 ============ */
+        .modal-overlay {
+            position: fixed; inset: 0;
+            background: rgba(13, 17, 23, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hidden { display: none !important; }
+
+        /* ============ 网格布局 ============ */
+        .game-layout {
+            display: grid;
+            grid-template-rows: 56px 1fr 32px;
+            grid-template-columns: 1fr 300px;
+            grid-template-areas:
+                "header header"
+                "main sidebar-right"
+                "footer footer";
+            height: 100vh;
+            gap: 1px;
+            background: var(--bg-primary);
+        }
+        .area-header       { grid-area: header; }
+        .area-sidebar-left { grid-area: sidebar-left; }
+        .area-main         { grid-area: main; }
+        .area-sidebar-right{ grid-area: sidebar-right; }
+        .area-footer       { grid-area: footer; }
+
+        /* ============ 顶部 HUD ============ */
+        .hud-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-primary);
+            position: relative;
+            overflow: hidden;
+        }
+        .hud-bar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-pink), var(--accent-blue));
+            background-size: 200% 100%;
+            animation: borderGlow 4s ease-in-out infinite;
+        }
+        .hud-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .hud-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .hud-logo-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, rgba(88,166,255,0.3), rgba(163,113,247,0.3));
+            border: 1px solid rgba(88,166,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-blue);
+            font-size: 15px;
+            box-shadow: 0 0 12px var(--accent-blue-glow);
+        }
+        .hud-logo-text {
+            display: flex;
+            flex-direction: column;
+        }
+        .hud-logo-text .title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-bright);
+            letter-spacing: 0.5px;
+        }
+        .hud-logo-text .subtitle {
+            font-size: 10px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: -2px;
+        }
+        .hud-center {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .hud-center .divider {
+            width: 1px;
+            height: 20px;
+            background: var(--border-primary);
+        }
+        .hud-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-md);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 13px;
+        }
+        .hud-btn:hover {
+            background: var(--bg-hover);
+            color: var(--accent-blue);
+            border-color: rgba(88,166,255,0.3);
+            box-shadow: 0 0 8px var(--accent-blue-glow);
+        }
+
+        /* ============ 左侧边栏 ============ */
+        .sidebar-left {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-primary);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .sidebar-left .explorer-header {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .sidebar-left .explorer-header .title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .sidebar-left .explorer-header .count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .sidebar-left .task-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+        .sidebar-left .task-item {
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid transparent;
+        }
+        .sidebar-left .task-item:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-highlight);
+        }
+        .sidebar-left .task-item.task-current {
+            background: linear-gradient(135deg, rgba(88,166,255,0.1), rgba(88,166,255,0.03));
+            border-color: rgba(88,166,255,0.3);
+            box-shadow: 0 0 12px var(--accent-blue-glow);
+        }
+        .sidebar-left .task-item .task-title {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+        .sidebar-left .task-item.task-current .task-title {
+            color: var(--accent-blue);
+        }
+        .sidebar-left .task-item .task-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+        .sidebar-left .task-item .task-meta .errors {
+            color: var(--accent-amber);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ============ 中央主区域 ============ */
+        .main-area {
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        .main-area .editor-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-primary);
+            flex-shrink: 0;
+        }
+        .main-area .editor-toolbar .toolbar-sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border-primary);
+            margin: 0 4px;
+        }
+        .main-area .editor-toolbar .toolbar-spacer { flex: 1; }
+        .main-area .editor-canvas {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            justify-content: center;
+        }
+        .main-area .paper {
+            width: 100%;
+            max-width: 720px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+        }
+        .main-area .paper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple), var(--accent-pink));
+        }
+        .main-area .paper-header {
+            padding: 24px 28px 18px;
+            border-bottom: 1px dashed var(--border-primary);
+        }
+        .main-area .paper-header .paper-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-bright);
+            margin-bottom: 10px;
+            letter-spacing: -0.3px;
+        }
+        .main-area .paper-header .paper-meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .main-area .paper-header .error-count-display {
+            margin-left: auto;
+            text-align: right;
+        }
+        .main-area .paper-header .error-count-display .count {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-red);
+        }
+        .main-area .paper-header .error-count-display .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .main-area .paper-body {
+            padding: 24px 28px 32px;
+        }
+        .main-area .paper-body .sentence-item {
+            padding: 14px 18px;
+            margin-bottom: 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-primary);
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .main-area .paper-body .sentence-item:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-highlight);
+        }
+        .main-area .paper-body .sentence-item.has-error {
+            border-color: var(--border-primary);
+            background: transparent;
+        }
+        .main-area .paper-body .sentence-item.has-error:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-highlight);
+            box-shadow: none;
+        }
+        .main-area .paper-body .sentence-item.correct {
+            cursor: default;
+            border-color: var(--border-primary);
+            background: transparent;
+        }
+        .main-area .paper-body .sentence-item.correct:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--border-highlight);
+        }
+        .main-area .paper-body .sentence-item .edited-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            flex-shrink: 0;
+            margin-left: auto;
+            align-self: center;
+        }
+        .main-area .paper-body .sentence-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--accent-blue);
+            font-size: 14px;
+            flex-shrink: 0;
+            min-width: 24px;
+            text-align: right;
+        }
+        .main-area .paper-body .sentence-text {
+            flex: 1;
+        }
+
+        /* ============ 右侧面板 ============ */
+        .sidebar-right {
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-primary);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            gap: 1px;
+        }
+        .sidebar-right .right-panel {
+            background: var(--bg-secondary);
+        }
+        .sidebar-right .right-panel .panel-header {
+            padding: 10px 14px 8px;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .sidebar-right .right-panel .panel-body {
+            padding: 10px 14px;
+        }
+        .stat-row {
+            margin-bottom: 14px;
+        }
+        .stat-row:last-child { margin-bottom: 0; }
+        .stat-row .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .stat-row .stat-header .stat-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .stat-row .stat-header .stat-name i { font-size: 11px; }
+        .stat-row .stat-header .stat-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .stat-row .stat-value-blue   { color: var(--accent-blue); }
+        .stat-row .stat-value-red    { color: var(--accent-red); }
+        .stat-row .stat-value-amber  { color: var(--accent-amber); }
+        .stat-row .stat-value-green  { color: var(--accent-green); }
+        .stat-row .stat-value-purple { color: var(--accent-purple); }
+
+        .skill-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+        .skill-btn {
+            padding: 10px 6px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            font-family: inherit;
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+        .skill-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-blue);
+            color: var(--text-primary);
+            box-shadow: 0 0 8px var(--accent-blue-glow);
+        }
+        .skill-btn .skill-icon { font-size: 18px; }
+        .skill-btn .skill-cost {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        .inventory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+        .inv-item {
+            aspect-ratio: 1;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            font-family: inherit;
+            color: var(--text-secondary);
+            font-size: 10px;
+        }
+        .inv-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-amber);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .inv-item .inv-icon { font-size: 20px; }
+
+        .rest-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, rgba(57,208,216,0.15), rgba(57,208,216,0.05));
+            border: 1px solid rgba(57,208,216,0.25);
+            border-radius: var(--radius-md);
+            color: var(--accent-cyan);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+        .rest-btn:hover {
+            background: linear-gradient(135deg, rgba(57,208,216,0.25), rgba(57,208,216,0.1));
+            box-shadow: 0 0 16px var(--accent-cyan-glow);
+            transform: translateY(-1px);
+        }
+
+        .log-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px 14px;
+        }
+        .log-entry {
+            padding: 8px 10px;
+            border-radius: var(--radius-md);
+            margin-bottom: 6px;
+            border-left: 3px solid transparent;
+            background: var(--bg-tertiary);
+            transition: all 0.2s ease;
+        }
+        .log-entry:hover {
+            background: var(--bg-hover);
+        }
+        .log-entry .log-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+        .log-entry .log-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+        .log-entry.log-success { border-left-color: var(--accent-green); }
+        .log-entry.log-error   { border-left-color: var(--accent-red); }
+        .log-entry.log-info    { border-left-color: var(--accent-blue); }
+        .log-entry.log-success .log-text { color: #7ee787; }
+        .log-entry.log-error .log-text   { color: #ff7b72; }
+        .log-entry.log-info .log-text    { color: #79c0ff; }
+
+        /* ============ 底部状态栏 ============ */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            background: var(--bg-tertiary);
+            border-top: 1px solid var(--border-primary);
+            font-size: 11px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .status-bar .status-left, .status-bar .status-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .status-bar .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .status-bar .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent-green);
+            box-shadow: 0 0 6px var(--accent-green-glow);
+            animation: typing 2s ease-in-out infinite;
+        }
+        .status-bar .status-sep {
+            color: var(--border-highlight);
+        }
+
+        /* ============ 游戏介绍弹窗 ============ */
+        .intro-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        .intro-screen .intro-card {
+            max-width: 520px;
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            padding: 40px;
+            text-align: center;
+        }
+        .intro-screen .intro-card .intro-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(88,166,255,0.25), rgba(163,113,247,0.25));
+            border: 1px solid rgba(88,166,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 28px;
+            color: var(--accent-blue);
+            box-shadow: 0 0 24px var(--accent-blue-glow);
+        }
+        .intro-screen .intro-card h1 {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--text-bright);
+            margin-bottom: 8px;
+        }
+        .intro-screen .intro-card .intro-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: 24px;
+        }
+        .intro-screen .intro-card .intro-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 24px;
+        }
+        .intro-screen .intro-card .intro-features {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 28px;
+            text-align: left;
+        }
+        .intro-screen .intro-card .intro-features .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .intro-screen .intro-card .intro-start-btn {
+            padding: 12px 40px;
+            background: linear-gradient(135deg, rgba(88,166,255,0.25), rgba(163,113,247,0.2));
+            border: 1px solid rgba(88,166,255,0.4);
+            border-radius: var(--radius-lg);
+            color: var(--accent-blue);
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        .intro-screen .intro-card .intro-start-btn:hover {
+            background: linear-gradient(135deg, rgba(88,166,255,0.4), rgba(163,113,247,0.3));
+            box-shadow: 0 0 24px var(--accent-blue-glow);
+            transform: translateY(-2px);
+        }
+
+        /* ============ 模态框科技风 ============ */
+        .tech-modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-highlight);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg), 0 0 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            max-width: 90vw;
+        }
+        .tech-modal .modal-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-primary);
+        }
+        .tech-modal .modal-header.blue {
+            background: linear-gradient(135deg, rgba(88,166,255,0.15), rgba(88,166,255,0.05));
+        }
+        .tech-modal .modal-header.purple {
+            background: linear-gradient(135deg, rgba(163,113,247,0.15), rgba(163,113,247,0.05));
+        }
+        .tech-modal .modal-header.green {
+            background: linear-gradient(135deg, rgba(63,185,80,0.15), rgba(63,185,80,0.05));
+        }
+        .tech-modal .modal-header .modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-bright);
+        }
+        .tech-modal .modal-header .modal-icon {
+            font-size: 24px;
+        }
+        .tech-modal .modal-body {
+            padding: 20px;
+        }
+        .tech-modal .modal-footer {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            border-top: 1px solid var(--border-primary);
+        }
+
+        .modal-original {
+            background: rgba(248, 81, 73, 0.08);
+            border: 1px solid rgba(248, 81, 73, 0.2);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-bottom: 16px;
+        }
+        .modal-original .label {
+            font-size: 11px;
+            color: var(--accent-red);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+        .modal-original .text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ff7b72;
+        }
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .modal-option-btn {
+            width: 100%;
+            padding: 10px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .modal-option-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .event-choice-btn {
+            width: 100%;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, rgba(88,166,255,0.08), rgba(163,113,247,0.05));
+            border: 1px solid rgba(88,166,255,0.2);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-size: 14px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+        .event-choice-btn:hover {
+            background: linear-gradient(135deg, rgba(88,166,255,0.18), rgba(163,113,247,0.1));
+            border-color: rgba(88,166,255,0.4);
+            box-shadow: 0 0 12px var(--accent-blue-glow);
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .result-stat-card {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-primary);
+            border-radius: var(--radius-lg);
+        }
+        .result-stat-card .value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .result-stat-card .label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        /* ============ 加载 ============ */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            z-index: 300;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .loading-overlay .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-primary);
+            border-top-color: var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .loading-overlay .loading-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ============ 响应式 ============ */
+        @media (max-width: 1024px) {
+            .game-layout {
+                grid-template-columns: 1fr 240px;
+            }
+        }
+        @media (max-width: 768px) {
+            .game-layout {
+                grid-template-rows: auto 1fr auto;
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "header"
+                    "main"
+                    "footer";
+            }
+            .area-sidebar-left, .area-sidebar-right { display: none; }
+            .hud-center { display: none; }
+            .area-main {
+                width: 100%;
+                padding: 12px;
+            }
+            .main-area .paper-body {
+                font-size: 16px;
+            }
+            .main-area .paper-body .sentence-item {
+                font-size: 16px;
+            }
+            .tech-modal {
+                width: 90vw;
+                max-width: 90vw;
+            }
+            .btn {
+                min-height: 44px;
+            }
+            .hud-bar {
+                padding: 0 12px;
+            }
+            .hud-left, .hud-right {
+                flex: 1;
+            }
+            .hud-logo-text {
+                display: none;
+            }
+            .badge {
+                font-size: 11px;
+                padding: 3px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 扫描线特效 -->
+    <div class="scanline-overlay"></div>
+
+    <!-- 加载画面 -->
+    <div id="loading" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div class="loading-text">INITIALIZING EDITOR SIMULATOR...</div>
+    </div>
+
+    <!-- 游戏介绍 -->
+    <div id="game-intro" class="intro-screen">
+        <div class="intro-card slide-up">
+            <div class="intro-logo">✍️</div>
+            <h1>编辑模拟器 - 终极版</h1>
+            <div class="intro-subtitle">EDITOR SIMULATOR: ULTIMATE EDITION v4.0</div>
+            <div class="intro-desc">
+                欢迎来到编辑模拟器游戏！在这个游戏中，你将扮演一名编辑，
+                负责校对和修改各种稿件，同时处理工作中的各种挑战。
+            </div>
+            <div class="intro-features">
+                <div class="feature-item">📝 修正稿件中的错误</div>
+                <div class="feature-item">🎯 提升你的编辑技能</div>
+                <div class="feature-item">⏰ 管理好你的时间</div>
+                <div class="feature-item">😰 应对工作压力</div>
+                <div class="feature-item">🌟 解锁不同的结局</div>
+            </div>
+            <button class="intro-start-btn" onclick="Game.startGame()">
+                <i class="fa-solid fa-play"></i> 开始游戏
+            </button>
+        </div>
+    </div>
+
+    <!-- 游戏主界面 -->
+    <div class="game-layout">
+        <!-- ============ 顶部 HUD ============ -->
+        <header class="area-header hud-bar">
+            <div class="hud-left">
+                <div class="hud-logo">
+                    <div class="hud-logo-icon">
+                        <i class="fa-solid fa-pen-nib"></i>
+                    </div>
+                    <div class="hud-logo-text">
+                        <div class="title">编辑模拟器</div>
+                        <div class="subtitle">EDITOR SIMULATOR v4.0</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hud-center">
+                <div class="badge badge-green">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                    <span id="completed-count">0</span>/3 篇
+                </div>
+                <div class="divider"></div>
+                <div class="badge badge-purple">
+                    <i class="fa-solid fa-layer-group"></i>
+                    LV.<span id="stat-level">1</span>
+                </div>
+            </div>
+            <div class="hud-right">
+                <button class="hud-btn tooltip" data-tip="保存进度" onclick="Game.saveGame()">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                </button>
+                <button class="hud-btn tooltip" data-tip="游戏帮助" onclick="UI.showHelp()">
+                    <i class="fa-solid fa-circle-question"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ============ 左侧边栏 ============ -->
+        <aside class="area-sidebar-left sidebar-left hidden">
+            <div class="explorer-header">
+                <div class="title"><i class="fa-solid fa-folder-tree" style="margin-right:6px;color:var(--accent-amber)"></i>稿件队列</div>
+                <div class="count">QUEUE: <span id="queue-count">3</span></div>
+            </div>
+            <div class="task-list" id="task-list">
+                <!-- 任务列表由JS动态生成 -->
+            </div>
+        </aside>
+
+        <!-- ============ 中央主区域 ============ -->
+        <main class="area-main main-area" id="main-editor-area">
+            <!-- 编辑器工具栏 -->
+            <div class="editor-toolbar">
+
+                <div class="toolbar-sep"></div>
+                <div class="toolbar-spacer"></div>
+                <button class="btn btn-green" style="padding:8px 20px;font-size:14px" onclick="Game.submitArticle()">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    提交稿件
+                </button>
+            </div>
+
+            <!-- 编辑器画布 -->
+            <div class="editor-canvas">
+                <div class="paper" id="paper">
+                    <!-- 文章头部 -->
+                    <div class="paper-header">
+                        <div style="display:flex;align-items:flex-start;justify-content:space-between">
+                            <div style="flex:1">
+                                <h2 class="paper-title" id="article-title">加载中...</h2>
+
+                            </div>
+                            <div class="error-count-display">
+                                <div class="count" id="error-count">0</div>
+                                <div class="label">ERRORS</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 文章内容 -->
+                    <div class="paper-body" id="editor-content"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- ============ 右侧面板 ============ -->
+        <aside class="area-sidebar-right sidebar-right">
+            <!-- 状态面板 -->
+            <div class="right-panel" style="padding:12px 14px">
+                <div style="font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:6px">
+                    <i class="fa-solid fa-chart-line" style="color:var(--accent-blue)"></i>状态面板
+                </div>
+
+                <div class="stat-row">
+                    <div class="stat-header">
+                        <div class="stat-name">
+                            <i class="fa-solid fa-sparkles" style="color:var(--accent-blue)"></i>
+                            准确率
+                        </div>
+                        <div class="stat-value stat-value-blue" id="stat-quality">60</div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill progress-blue" id="bar-quality" style="width:60%"></div>
+                    </div>
+                </div>
+
+                <div class="stat-row" id="stress-card">
+                    <div class="stat-header">
+                        <div class="stat-name">
+                            <i class="fa-solid fa-heart-pulse" style="color:var(--accent-red)"></i>
+                            压力值
+                        </div>
+                        <div class="stat-value stat-value-red" id="stat-stress">20</div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill progress-red" id="bar-stress" style="width:20%"></div>
+                    </div>
+                </div>
+
+            </div>
+
+
+        </aside>
+
+        <!-- ============ 底部状态栏 ============ -->
+        <footer class="area-footer status-bar">
+            <div class="status-left">
+                <div class="status-item">
+                    <div class="status-dot"></div>
+                    <span id="status-bar">就绪</span>
+                </div>
+                <span class="status-sep">|</span>
+                <div class="status-item">
+                    <i class="fa-brands fa-github" style="font-size:10px"></i>
+                    Editor Simulator v4.0
+                </div>
+                <span class="status-sep">|</span>
+                <div class="status-item">
+                    Build 2026.04.25
+                </div>
+            </div>
+            <div class="status-right">
+                <div class="status-item">
+                    <i class="fa-solid fa-file-lines" style="font-size:10px;color:var(--text-muted)"></i>
+                    行 <span id="line-count">--</span>
+                </div>
+                <span class="status-sep">|</span>
+                <div class="status-item">
+                    <i class="fa-solid fa-font" style="font-size:10px;color:var(--text-muted)"></i>
+                    字 <span id="word-count">--</span>
+                </div>
+                <span class="status-sep">|</span>
+                <div class="status-item">
+                    <i class="fa-solid fa-microchip" style="font-size:10px;color:var(--text-muted)"></i>
+                    System OK
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ============ 模态框 ============ -->
+
+    <!-- 纠错弹窗 -->
+    <div class="hidden modal-overlay" id="modal-correction">
+        <div class="tech-modal" style="width:420px">
+            <div class="modal-header blue">
+                <div class="modal-title">这句话的表述是？</div>
+            </div>
+            <div class="modal-body">
+                <div class="modal-options" id="correction-options"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 事件弹窗 -->
+    <div class="hidden modal-overlay" id="modal-event">
+        <div class="tech-modal" style="width:480px">
+            <div class="modal-header purple">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+                    <div class="modal-title" id="event-title">突发事件</div>
+                    <span class="modal-icon" id="event-icon">⚠️</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:16px" id="event-desc">...</p>
+                <div style="display:flex;flex-direction:column;gap:8px" id="event-choices"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="hidden modal-overlay" id="modal-result">
+        <div class="tech-modal" style="width:380px">
+            <div class="modal-header green">
+                <div style="text-align:center;width:100%">
+                    <div style="font-size:48px;margin-bottom:4px" id="result-emoji">📝</div>
+                    <div class="modal-title">稿件已完成</div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="result-stats">
+                    <div class="result-stat-card">
+                        <div class="value" style="color:var(--accent-blue)" id="res-fixed">0/3</div>
+                        <div class="label">判断正确</div>
+                    </div>
+                    <div class="result-stat-card">
+                        <div class="value" style="color:var(--accent-amber)" id="res-rating">良好</div>
+                        <div class="label">评价</div>
+                    </div>
+                </div>
+                <button class="btn btn-green" style="width:100%;justify-content:center;padding:10px" onclick="UI.closeModal('modal-result'); Game.nextLevel();">
+                    继续工作
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结局弹窗 -->
+    <div class="hidden modal-overlay" id="modal-end">
+        <div class="tech-modal" style="width:540px">
+            <div style="padding:32px;text-align:center">
+                <div style="font-size:72px;margin-bottom:12px;animation:float 4s ease-in-out infinite" id="end-emoji">🏆</div>
+                <h2 style="font-size:32px;font-weight:700;background:linear-gradient(90deg,var(--accent-blue),var(--accent-purple),var(--accent-pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px" id="end-title">游戏结束</h2>
+                <p style="font-size:16px;color:var(--text-secondary);margin-bottom:20px" id="end-reason">游戏结束</p>
+                <div style="background:var(--bg-tertiary);border:1px solid var(--border-primary);border-radius:var(--radius-lg);padding:16px;text-align:left;max-height:200px;overflow-y:auto;font-size:14px;color:var(--text-secondary);line-height:1.7;margin-bottom:20px" id="ending-story"></div>
+                <div style="margin-bottom:20px" id="ending-stats"></div>
+                <button class="btn btn-blue" style="padding:10px 32px;font-size:15px" onclick="location.reload()">
+                    <i class="fa-solid fa-rotate-right" style="margin-right:6px"></i>重新开始
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 最终抉择弹窗 -->
+    <div class="hidden modal-overlay" id="modal-unified">
+        <div class="tech-modal" style="width:480px">
+            <div class="modal-header purple">
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%">
+                    <div class="modal-title">最终抉择</div>
+                    <span class="modal-icon">🎯</span>
+                </div>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:15px;color:var(--text-primary);line-height:1.7;margin-bottom:16px;font-weight:500" id="unified-question">...</p>
+                <div style="display:flex;flex-direction:column;gap:8px" id="unified-choices"></div>
+            </div>
+            <div class="modal-footer" style="justify-content:space-between">
+                <span style="font-size:12px;color:var(--text-muted);font-family:'JetBrains Mono',monospace" id="unified-progress">1 / 5</span>
+                <span style="font-size:12px;color:var(--text-muted)">你的选择将影响最终结局</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ERROR_TYPES = {
+            TYPO: { id: 'typo', icon: '🔤', label: '错别字', class: 'error-typo' },
+            GRAMMAR: { id: 'grammar', icon: '📜', label: '语法错误', class: 'error-grammar' },
+            PUNCTUATION: { id: 'punctuation', icon: '✂️', label: '标点误用', class: 'error-punctuation' },
+            LOGIC: { id: 'logic', icon: '⚖️', label: '逻辑矛盾', class: 'error-logic' },
+            STYLE: { id: 'style', icon: '🎭', label: '风格不符', class: 'error-style' }
+        };
+
+        const ARTICLES = [
+            {
+                id: 1,
+                title: "编辑部的数字化转型",
+                type: "行业观察",
+                author: "陈墨",
+                deadline: 480,
+                content: [
+                    "数字化转型正在重塑传统出版行业的生态格局。",
+                    "许多编辑开始学习使用AI工具辅左审校工作。",
+                    "智能校对系统可以在短时间内完成大量重复性劳动。",
+                    "然而，机器始终无法替代人类在文学审美上的独特味觉。",
+                    "未来的编辑必须成为技术与内容之间的连结者。"
+                ],
+                errors: [
+                    { id: 'e1-1', index: 1, word: '辅左', type: 'TYPO', options: ['辅助', '辅佐'], correct: '辅助', hint: '形近字"左"应为"助"' },
+                    { id: 'e1-2', index: 3, word: '味觉', type: 'TYPO', options: ['直觉', '嗅觉'], correct: '直觉', hint: '应为"审美直觉"' },
+                    { id: 'e1-3', index: 4, word: '连结', type: 'TYPO', options: ['连接', '联结'], correct: '连接', hint: '规范用词"连接"' }
+                ]
+            },
+            {
+                id: 2,
+                title: "畅销书背后的秘密",
+                type: "出版实务",
+                author: "林晓",
+                deadline: 540,
+                content: [
+                    "每一本畅销书的诞生，都凝聚着编辑无数的心血与智慧。",
+                    "选题策划阶段需要对市场趋势进行精准扒握。",
+                    "优秀的编辑能够在作者与市场之间搭建起有效的沟通桥梁。",
+                    "封面设计往往决定了读者是否会诀定购买这本书。",
+                    "营销发行环节的成败直接影响图书的最终销量."
+                ],
+                errors: [
+                    { id: 'e2-1', index: 1, word: '扒握', type: 'TYPO', options: ['把握', '掌控'], correct: '把握', hint: '形近字"扒"应为"把"' },
+                    { id: 'e2-2', index: 3, word: '诀定', type: 'TYPO', options: ['决定', '确定'], correct: '决定', hint: '形近字"诀"应为"决"' },
+                    { id: 'e2-3', index: 4, word: '.', type: 'PUNCTUATION', options: ['。', '．'], correct: '。', hint: '应用中文句号' }
+                ]
+            },
+            {
+                id: 3,
+                title: "古籍整理的苦与乐",
+                type: "文化专题",
+                author: "周文渊",
+                deadline: 600,
+                content: [
+                    "古籍整理是一项需要耐心与学识的漫工细活。",
+                    "编辑需要逐字逐句核对原文与影印本的差异。",
+                    "一个标点符号的错位可能导致整段文意的岐解。",
+                    "数字化扫描虽然提高了效率，但也带来了新的校对难题。",
+                    "每当发现一处前人未增注意到的讹误，所有的辛苦都值得了。"
+                ],
+                errors: [
+                    { id: 'e3-1', index: 0, word: '漫工细活', type: 'TYPO', options: ['慢工细活', '漫工细活'], correct: '慢工细活', hint: '应为"慢工细活"' },
+                    { id: 'e3-2', index: 2, word: '岐', type: 'TYPO', options: ['歧', '岐'], correct: '歧', hint: '应为"歧解"' },
+                    { id: 'e3-3', index: 4, word: '增', type: 'TYPO', options: ['曾', '增'], correct: '曾', hint: '形近字"增"应为"曾"' }
+                ]
+            },
+            {
+                id: 4,
+                title: "网络文学edit的挑战",
+                type: "新媒体观察",
+                author: "赵小北",
+                deadline: 480,
+                content: [
+                    "网络文学的兴起给传统出版带来了前所未有的冲击。",
+                    "大量作品存在措别字连篇、逻辑混乱的问题。",
+                    "编辑在处理这类稿件时往往需要花费更多的精力。",
+                    "如何在保持原作风格的同时提升文字质量，是一个坚难的平衡。",
+                    "这要求编辑既要有敏锐的市场嗅觉，又要有扎实的文学功底；"
+                ],
+                errors: [
+                    { id: 'e4-1', index: 1, word: '措别字', type: 'TYPO', options: ['错别字', '误别字'], correct: '错别字', hint: '应为"错别字"' },
+                    { id: 'e4-2', index: 3, word: '坚难', type: 'TYPO', options: ['艰难', '困苦'], correct: '艰难', hint: '应为"艰难"' },
+                    { id: 'e4-3', index: 4, word: '；', type: 'PUNCTUATION', options: ['。', '；'], correct: '。', hint: '陈述句末应用句号' }
+                ]
+            },
+            {
+                id: 5,
+                title: "译稿审校的隐形战场",
+                type: "翻译出版",
+                author: "孙雨桐",
+                deadline: 540,
+                content: [
+                    "翻译稿件的审校是编辑工作中最具挑战性的环节之一。",
+                    "编辑需要同时对照原文、译文和叁考文献。",
+                    "一个专业术语的误译可能癫覆整本书的学术价值。",
+                    "译者的语言风格和学术规范都需要编辑把关。",
+                    "高质量的译稿是作者、译者和编辑三方胁作的结晶。"
+                ],
+                errors: [
+                    { id: 'e5-1', index: 1, word: '叁', type: 'TYPO', options: ['参', '叁'], correct: '参', hint: '应为"参考文献"' },
+                    { id: 'e5-2', index: 2, word: '癫', type: 'TYPO', options: ['颠', '癫'], correct: '颠', hint: '应为"颠覆"' },
+                    { id: 'e5-3', index: 4, word: '胁', type: 'TYPO', options: ['协', '胁'], correct: '协', hint: '应为"协作"' }
+                ]
+            }
+        ];
+
+        const SKILLS = [
+            { id: 'speed', name: '快速校对', cost: 1, effect: { accuracy: 2 } },
+            { id: 'accuracy', name: '精准纠错', cost: 2, effect: { accuracy: 4, xp: 15 } },
+            { id: 'calm', name: '心如止水', cost: 1, effect: { stress: -15 } },
+            { id: 'inspiration', name: '灵感迸发', cost: 3, effect: { accuracy: 8, stress: -8 } }
+        ];
+
+        const ITEMS = [
+            { id: 'coffee', name: '提神咖啡', effect: { stress: 4 }, cooldown: 300 },
+            { id: 'tea', name: '舒缓茶', effect: { stress: -12 }, cooldown: 420 },
+            { id: 'snack', name: '能量零食', effect: { stress: -4 }, cooldown: 180 },
+            { id: 'notebook', name: '灵感笔记本', effect: { accuracy: 4 }, cooldown: 600 }
+        ];
+
+        const ENDINGS = [
+            { id: 'fired', title: '一失足成千古恨', emoji: '📄', condition: (s) => s.accuracy < 40, story: "你编发的一篇稿件出现了严重事实错误，引发舆论风波。出版社紧急召回刊物，主编面色铁青地把你叫进办公室。监控录像显示你校对时草草了事，这成了无法辩驳的证据。你抱着纸箱走出大楼，身后是同事们回避的目光。出版行业的门槛从此对你关闭，而你甚至不知道，下一个路口该往哪里走。" },
+            { id: 'career_change', title: '另谋高就', emoji: '📱', condition: (s) => s.careerPoints < 0 && s.accuracy >= 40, story: "最后一次关上电脑时，你发现自己并没有想象中的不舍。那些反复修改的深夜、主编的苛责、作者的无理取闹，都成了抽屉里一张不会再打开的名片。你把工牌留在桌上，转身走向地铁站。几个月后，你在新的行业里从容地做着演示PPT，偶尔刷到出版圈的新闻，会想起那个曾经相信文字可以改变世界的自己——然后继续敲击键盘。" },
+            { id: 'legend', title: '功成名就', emoji: '⭐', condition: (s) => s.accuracy >= 75 && s.careerPoints > 0, story: "二十年后，你在国家出版奖的颁奖典礼上致辞。台下坐着你一手带出的编辑团队，幻灯片里放着你经手的经典书目。聚光灯打在身上时，你想起刚入行时那个在出租屋里改稿到深夜的年轻人。主编在台下向你举杯，而你知道，这一切不仅仅是因为天赋，更是因为你从未忘记——每一行字背后，都站着某个相信你的作者和读者。" },
+            { id: 'mediocre', title: '平凡之路', emoji: '☕', condition: (s) => s.accuracy >= 40, story: "你在这个行业里干到了退休，没有成为传奇，也没有被淘汰。经手的书稿堆起来比你人还高，但只有极少数会在书架上停留超过一年。你学会了在截稿日前一天准时交稿，学会了不和主编争辩，学会了在作者发脾气时沉默地点头。退休那天，同事们凑钱买了一个蛋糕，上面写着'感谢付出'。你吹灭蜡烛，心想：这样也挺好，至少安稳。" }
+        ];
+
+        const UNIFIED_CHOICES = [
+            {
+                question: "面对新媒体冲击，你如何看待出版的未来？",
+                choices: [
+                    { text: "纸质出版仍有不可替代的价值，选择坚守", careerEffect: 1 },
+                    { text: "观望行业变化，暂时不做决定", careerEffect: 0 },
+                    { text: "传统媒体迟早被淘汰，尽早离开", careerEffect: -1 }
+                ]
+            },
+            {
+                question: "互联网公司开出三倍薪资挖你，你会？",
+                choices: [
+                    { text: "拒绝，出版是我的理想", careerEffect: 1 },
+                    { text: "犹豫，两边各有利弊", careerEffect: 0 },
+                    { text: "接受，薪资和发展更重要", careerEffect: -1 }
+                ]
+            },
+            {
+                question: "连续加班三个月后，你的真实感受是？",
+                choices: [
+                    { text: "虽然累，但热爱这份事业", careerEffect: 1 },
+                    { text: "需要调整节奏，寻求平衡", careerEffect: 0 },
+                    { text: "身心俱疲，只想逃离", careerEffect: -1 }
+                ]
+            },
+            {
+                question: "主编退休，向社里推荐你接班，你会？",
+                choices: [
+                    { text: "接受挑战，带领编辑部继续前行", careerEffect: 1 },
+                    { text: "犹豫，担心自己能力不足", careerEffect: 0 },
+                    { text: "推辞，不想承担这份责任", careerEffect: -1 }
+                ]
+            },
+            {
+                question: "回顾职业生涯，你最看重的是什么？",
+                choices: [
+                    { text: "做出了有社会价值的好书", careerEffect: 1 },
+                    { text: "安稳度过，没有大起大落", careerEffect: 0 },
+                    { text: "个人自由，不受体制束缚", careerEffect: -1 }
+                ]
+            }
+        ];
+
+        const EVENTS = [
+            { title: "作者拖延", icon: "📧", category: "author", desc: "作者发来消息说'今天太累了，明天一定交'，这已经是本周第三次拖延了。", choices: [{ text: "耐心协调，维护合作关系", effect: { stress: 5 }, careerPoints: 1, log: "你耐心沟通，作者承诺今晚交稿。这份坚持让你更相信自己的职业价值。" },{ text: "公事公办，按流程催稿", effect: { stress: 2 }, careerPoints: 0, log: "你发了正式的催稿函，作者虽然不快但按时提交了。" },{ text: "这种工作真没意思，考虑换行", effect: { stress: -3, accuracy: -2 }, careerPoints: -1, log: "你第一次认真思考：为什么要受这种气？" }] },
+            { title: "紧急加稿", icon: "🔥", category: "boss", desc: "主编突然扔给你一份急稿，要求今天必须发，但这会打乱你所有的工作计划。", choices: [{ text: "接受，体现编辑的职业价值", effect: { stress: 15 }, careerPoints: 1, log: "你咬牙接下了急稿。虽然累，但你知道这就是出版的节奏。" },{ text: "勉强接受", effect: { stress: 10 }, careerPoints: 0, log: "你叹了口气接过来，心里盘算着今晚的约会又泡汤了。" },{ text: "拒绝，不想总是加班", effect: { stress: 5, accuracy: -2 }, careerPoints: -1, log: "你拒绝了主编。他脸色不好看，但你第一次觉得，也许这里不值得。" }] },
+            { title: "作者投诉", icon: "🤬", category: "author", desc: "作者打来电话，愤怒地指责你修改了他的核心观点，认为你破坏了文章的灵魂。", choices: [{ text: "耐心沟通，打磨更好的作品", effect: { stress: 10, accuracy: 3 }, careerPoints: 1, log: "你耐心解释每一处修改的用意。两小时后，作者在电话里说：'谢谢你，比我更懂我的书。'" },{ text: "恢复原文，避免冲突", effect: { stress: 5, accuracy: -3 }, careerPoints: 0, log: "你恢复了原文，作者满意了，但你看着那处硬伤，心里有点空。" },{ text: "懒得争辩，随便处理", effect: { stress: -2, accuracy: -5 }, careerPoints: -1, log: "你随手恢复了原文。你开始怀疑：我这么做，和打印机有什么区别？" }] },
+            { title: "敏感词预警", icon: "⚠️", category: "stress", desc: "系统提示当前稿件可能包含敏感词汇，需要人工复核。", choices: [{ text: "仔细排查，对出版内容负责", effect: { stress: 5, accuracy: 3 }, careerPoints: 1, log: "你逐字逐句排查了三遍，确认安全后才放行。这是编辑的底线。" },{ text: "快速过一遍", effect: { stress: 2, accuracy: 0 }, careerPoints: 0, log: "你大致扫了一遍，觉得应该没问题。" },{ text: "差不多就行，不想较真", effect: { stress: -2, accuracy: -5 }, careerPoints: -1, log: "你点了'确认无风险'。出了问题再说——反正也不想干了。" }] },
+            { title: "同事推活", icon: "😈", category: "colleague", desc: "老王又说'我今天家里有事'，把你推过来的稿件又退回来了。", choices: [{ text: "默默做了，团队需要凝聚力", effect: { stress: 10, accuracy: 2 }, careerPoints: 1, log: "你接下了老王的活。出版是靠团队撑起来的，你知道这一点。" },{ text: "找主编评理", effect: { stress: 8, accuracy: 0 }, careerPoints: 0, log: "主编批评了老王。但办公室里弥漫着一种微妙的尴尬。" },{ text: "这种环境待不下去", effect: { stress: 5, accuracy: -2 }, careerPoints: -1, log: "你在茶水间发呆：如果每天都这样，我在这里图什么？" }] },
+            { title: "同事离职送别", icon: "👋", category: "colleague", desc: "关系好的同事小李今天办离职，说要回老家发展，邀请你晚上聚餐。", choices: [{ text: "去聚餐，珍惜同行缘分", effect: { stress: -8 }, careerPoints: 1, log: "聚餐上小李说：'你是最适合干这行的人。'你愣了一下，然后笑了。" },{ text: "发个祝福，继续加班", effect: { stress: 3, accuracy: 2 }, careerPoints: 0, log: "你发了红包，继续改稿。朋友会走，但稿子不会自己变对。" },{ text: "又走一个，我也该考虑了", effect: { stress: 5, accuracy: -2 }, careerPoints: -1, log: "你看着空荡荡的工位：下一个走的，会不会就是我？" }] },
+            { title: "下午茶八卦", icon: "☕", category: "colleague", desc: "同事们围在一起聊八卦：隔壁部门的老张跳槽去新媒体月薪翻倍了。", choices: [{ text: "笑一笑，专注自己的工作", effect: { stress: 2, accuracy: 2 }, careerPoints: 1, log: "你回到工位，继续校对。别人的赛道再宽，也不是你的。" },{ text: "听听算了", effect: { stress: 0, accuracy: 0 }, careerPoints: 0, log: "你听了两句，没什么感觉。" },{ text: "心动，开始看招聘网站", effect: { stress: 8 }, careerPoints: -1, log: "你打开招聘APP刷了半小时。外面的世界，好像真的更大。" }] },
+            { title: "行业不景气", icon: "📰", category: "career", desc: "新闻报道说传统媒体又倒了一家，朋友圈都在转发'纸媒已死'的文章。", choices: [{ text: "坚信内容价值，提升编辑技能", effect: { stress: 5, accuracy: 3 }, careerPoints: 1, log: "你关掉了朋友圈，打开了一本《编辑概论》。好内容永远有人需要。" },{ text: "观望", effect: { stress: 8, accuracy: 0 }, careerPoints: 0, log: "你盯着那条新闻看了很久。行业会好吗？你不知道。" },{ text: "行业没前途，准备跑路", effect: { stress: 12 }, careerPoints: -1, log: "你更新了简历。沉没成本再高，也比沉到底强。" }] },
+            { title: "身体报警", icon: "🏥", category: "health", desc: "下午突然头晕目眩，颈椎病又犯了，屏幕上的字都看不清。", choices: [{ text: "贴膏药继续干，热爱这份事业", effect: { stress: 15, accuracy: 3 }, careerPoints: 1, log: "你贴了膏药，继续工作。稿子明天要下印，不能等。" },{ text: "休息一会儿", effect: { stress: -5 }, careerPoints: 0, log: "你在沙发上躺了二十分钟，感觉好多了。" },{ text: "身体比工作重要，考虑转行", effect: { stress: -8 }, careerPoints: -1, log: "你第一次认真想：值得用健康换这些稿子吗？" }] },
+            { title: "副业诱惑", icon: "💰", category: "career", desc: "朋友邀请你一起做自媒体账号，说'你的文字功底这么好，别浪费在出版上了'。", choices: [{ text: "婉拒，专注编辑主业", effect: { stress: 2, accuracy: 2 }, careerPoints: 1, log: "你说：'我喜欢做书，一本书能活很久。'朋友不理解，但尊重你。" },{ text: "先了解看看", effect: { stress: 5 }, careerPoints: 0, log: "你加了群，偶尔看看。多一条后路，不是坏事。" },{ text: "答应试试，多条出路", effect: { stress: -3 }, careerPoints: -1, log: "你开始利用晚上做自媒体。出版？那是白天的身份，随时可以换。" }] },
+            { title: "主编表扬", icon: "🌟", category: "boss", desc: "主编在早会上特别表扬你上个月编发的专题稿件阅读量创新高！", choices: [{ text: "感谢认可，继续深耕出版", effect: { stress: -8, accuracy: 3 }, careerPoints: 1, log: "你在掌声中低头。这种被需要的感觉，就是你留下来的理由。" },{ text: "谦虚回应", effect: { stress: -3, accuracy: 0 }, careerPoints: 0, log: "你说了声'谢谢'。表扬很好，但月底的房租更重要。" },{ text: "没什么用，不如多赚钱", effect: { stress: 3, accuracy: -2 }, careerPoints: -1, log: "你看着奖杯，心想：这能换多少加班费？" }] },
+            { title: "主编批评", icon: "😤", category: "boss", desc: "主编在会议上公开批评你上周的稿件质量下滑，语气很严厉。", choices: [{ text: "虚心接受，改进自己", effect: { stress: 8, accuracy: 3 }, careerPoints: 1, log: "散会后你主动向主编请教。他愣了一下，然后认真地给你讲了半小时。" },{ text: "默不作声", effect: { stress: 12, accuracy: 0 }, careerPoints: 0, log: "你低着头，指甲掐进掌心。会开完了，但你心里的气没消。" },{ text: "不想受这气", effect: { stress: 15, accuracy: -3 }, careerPoints: -1, log: "你在洗手间对着镜子说：最后一次。这是最后一次。" }] },
+            { title: "反复修改", icon: "🔄", category: "stress", desc: "主编要求把这篇稿件改回第一版，说还是原来的感觉最好。这已经是第5次大改了。", choices: [{ text: "照做，服从是编辑素养", effect: { stress: 12 }, careerPoints: 1, log: "你默默改回第一版。编辑的天职，就是让作品以最好的形态面世。" },{ text: "抱怨但照做", effect: { stress: 15 }, careerPoints: 0, log: "你一边骂一边改。这就是工作，没办法。" },{ text: "这种无意义工作受够了", effect: { stress: 8, accuracy: -3 }, careerPoints: -1, log: "你盯着屏幕：如果天才的想法就是被这样磨掉的，那我在帮什么倒忙？" }] },
+            { title: "截稿倒计时", icon: "⏰", category: "stress", desc: "距离截稿只剩半小时，但你发现稿件还有几处明显错误需要修改！", choices: [{ text: "疯狂补救，保住出版质量", effect: { stress: 18, accuracy: 3 }, careerPoints: 1, log: "你在最后五分钟改完了最后一个错。打印机启动的声音，是你听过最美的音乐。" },{ text: "尽力而为", effect: { stress: 10, accuracy: 0 }, careerPoints: 0, log: "你改了两处，剩下的来不及了。应该……问题不大吧？" },{ text: "不干了，准时下班", effect: { stress: 2, accuracy: -10 }, careerPoints: -1, log: "你合上电脑走出大楼。身后是主编的怒吼，但你没回头。" }] },
+            { title: "读者投诉", icon: "📮", category: "stress", desc: "收到读者投诉，说你编辑的文章内容有误，误导了很多人。", choices: [{ text: "公开道歉并纠正，对读者负责", effect: { stress: 5, accuracy: 3 }, careerPoints: 1, log: "你写了道歉声明，联系了印刷厂改订。读者的信任，比面子重要。" },{ text: "联系作者私下处理", effect: { stress: 8, accuracy: 0 }, careerPoints: 0, log: "你和作者通了电话，决定下次重印时修正。" },{ text: "关我什么事", effect: { stress: 0, accuracy: -5 }, careerPoints: -1, log: "你把投诉邮件拖进了垃圾箱。反正也不打算长干。" }] },
+            { title: "电脑故障", icon: "💻", category: "stress", desc: "正当你准备提交稿件时，电脑突然蓝屏了！刚保存的内容可能丢失。", choices: [{ text: "冷静恢复，不放弃", effect: { stress: 10 }, careerPoints: 1, log: "你深吸一口气，开始重建文档。三小时后，你恢复了90%的内容。" },{ text: "找技术部门", effect: { stress: 8 }, careerPoints: 0, log: "技术等了很久。你在走廊里踱步，脑子里全是未保存的批注。" },{ text: "崩溃，不想干了", effect: { stress: 20, accuracy: -3 }, careerPoints: -1, log: "你把键盘摔在桌上。如果这就是出版行业的日常，那它不配拥有我。" }] },
+            { title: "调岗通知", icon: "📋", category: "boss", desc: "主编找你谈话，说公司决定把你调去新媒体部门，说那里更需要人。", choices: [{ text: "争取留下，热爱纸质出版", effect: { stress: 10, accuracy: 2 }, careerPoints: 1, log: "你说：'我想留在编辑部。'主编看着你，点了点头。" },{ text: "服从安排", effect: { stress: 12, accuracy: 0 }, careerPoints: 0, log: "你说'好'。去哪里不是打工呢？" },{ text: "趁机离开出版行业", effect: { stress: 5, accuracy: -3 }, careerPoints: -1, log: "你递了辞呈。主编想挽留，但你已经想好了新方向。" }] },
+            { title: "失眠困扰", icon: "😴", category: "health", desc: "凌晨3点还在床上翻来覆去，脑子里全是明天要交的稿子，根本睡不着。", choices: [{ text: "起来工作，热爱这份事业", effect: { stress: 10, accuracy: 3 }, careerPoints: 1, log: "你泡了杯咖啡，坐到电脑前。天亮了，稿子也完美了。" },{ text: "硬睡", effect: { stress: 5, accuracy: 0 }, careerPoints: 0, log: "你数了三千只羊。六点的闹钟响时，你感觉像没睡过。" },{ text: "这份工作毁了我生活", effect: { stress: 8, accuracy: -3 }, careerPoints: -1, log: "你盯着天花板：值得吗？为了别人的稿子，把自己熬成这样？" }] },
+            { title: "作者论文抄袭", icon: "⚠️", category: "author", desc: "你在审核时发现这篇文章疑似抄袭网络内容，检测系统显示相似度高达70%。", choices: [{ text: "退稿并警告，守住出版底线", effect: { stress: 5, accuracy: 5 }, careerPoints: 1, log: "你坚定地退了稿。出版人的尊严，不能毁在抄袭者手里。" },{ text: "让作者自己改", effect: { stress: 3, accuracy: 0 }, careerPoints: 0, log: "你把报告发给作者，要求他限期修改。剩下的，看他自己了。" },{ text: "不想管这些破事", effect: { stress: -2, accuracy: -8 }, careerPoints: -1, log: "你点了通过。反正出版业迟早要完，不差这一篇。" }] }
+        ];
+
+        const UI = {
+            closeModal: function(id) {
+                document.getElementById(id).classList.add('hidden');
+            },
+            showHelp: function() {
+                alert('编辑模拟器游戏帮助:\n1. 点击文字中的错误进行修改\n2. 管理好压力值和专注度\n3. 压力越高越容易触发负面事件\n4. 完成所有稿件获得好结局\n5. 每完成一篇稿件会触发随机事件\n6. 事件中的选择会影响你的行业热情，进而决定最终结局');
+            },
+            updateStatus: function() {
+                document.getElementById('stat-quality').textContent = Game.stats.accuracy;
+                document.getElementById('stat-stress').textContent = Game.stats.stress;
+                document.getElementById('stat-level').textContent = Game.stats.level;
+                document.getElementById('completed-count').textContent = Game.currentArticleIndex + 1;
+                document.getElementById('queue-count').textContent = 3 - Game.stats.articlesCompleted;
+                document.getElementById('bar-quality').style.width = Math.min(Game.stats.accuracy, 100) + '%';
+                document.getElementById('bar-stress').style.width = Math.min(Game.stats.stress, 100) + '%';
+                if (Game.stats.stress > 70) {
+                    const card = document.getElementById('stress-card');
+                    card.classList.add('stress-shake');
+                    setTimeout(() => card.classList.remove('stress-shake'), 500);
+                }
+            },
+            logEvent: function(message, type = 'info') {
+                console.log('[' + type + ']', message);
+            },
+            showEvent: function(event) {
+                document.getElementById('event-title').textContent = event.title;
+                document.getElementById('event-icon').textContent = event.icon;
+                document.getElementById('event-desc').textContent = event.desc;
+                const choices = document.getElementById('event-choices');
+                choices.innerHTML = '';
+                event.choices.forEach((choice) => {
+                    const button = document.createElement('button');
+                    button.className = 'event-choice-btn';
+                    button.textContent = choice.text;
+                    button.onclick = () => {
+                        Game.processEventChoice(event, choice);
+                        UI.closeModal('modal-event');
+                    };
+                    choices.appendChild(button);
+                });
+                document.getElementById('modal-event').classList.remove('hidden');
+            },
+            showCorrection: function(error, sentence, index) {
+                const options = document.getElementById('correction-options');
+                options.innerHTML = '';
+                error.options.forEach(option => {
+                    const button = document.createElement('button');
+                    button.className = 'modal-option-btn';
+                    button.textContent = option;
+                    button.onclick = () => {
+                        Game.correctError(error.id, option, index);
+                        UI.closeModal('modal-correction');
+                    };
+                    options.appendChild(button);
+                });
+                document.getElementById('modal-correction').classList.remove('hidden');
+            },
+            showResult: function(result) {
+                document.getElementById('res-fixed').textContent = result.fixed + ' / ' + result.total;
+                document.getElementById('res-rating').textContent = result.rating;
+                document.getElementById('result-emoji').textContent = result.emoji;
+                document.getElementById('modal-result').classList.remove('hidden');
+            },
+            showEnding: function(ending) {
+                document.getElementById('end-title').textContent = ending.title;
+                document.getElementById('end-emoji').textContent = ending.emoji;
+                document.getElementById('end-reason').textContent = '游戏结束';
+                document.getElementById('ending-story').textContent = ending.story;
+                let statsDiv = document.getElementById('ending-stats');
+                if (!statsDiv) {
+                    statsDiv = document.createElement('div');
+                    statsDiv.id = 'ending-stats';
+                    statsDiv.style.marginBottom = '20px';
+                    document.getElementById('ending-story').after(statsDiv);
+                }
+                statsDiv.innerHTML = '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">' +
+                    '<div class="result-stat-card"><div class="value" style="color:var(--accent-blue)">' + Game.stats.accuracy + '</div><div class="label">最终质量</div></div>' +
+                    '<div class="result-stat-card"><div class="value" style="color:var(--accent-amber)">' + Game.stats.level + '</div><div class="label">等级</div></div>' +
+                    '<div class="result-stat-card"><div class="value" style="color:var(--accent-green)">' + Game.stats.articlesCompleted + '</div><div class="label">完成稿件</div></div>' +
+                    '<div class="result-stat-card"><div class="value" style="color:var(--accent-red)">' + Game.stats.stress + '</div><div class="label">最终压力</div></div>' +
+                    '<div class="result-stat-card"><div class="value" style="color:var(--accent-purple)">' + Game.stats.careerPoints + '</div><div class="label">行业热情</div></div>' +
+                    '</div>';
+                document.getElementById('modal-end').classList.remove('hidden');
+            },
+            renderArticle: function() {
+                const article = Game.currentArticle;
+                document.getElementById('article-title').textContent = article.title;
+
+                const content = document.getElementById('editor-content');
+                content.innerHTML = '';
+                let totalWords = 0;
+                let lineCount = 0;
+
+                const originalArticleIndex = Game.todayArticleIndices[Game.currentArticleIndex];
+                const originalArticle = ARTICLES[originalArticleIndex];
+
+                article.content.forEach((sentence, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'sentence-item slide-in';
+                    div.style.animationDelay = (index * 0.1) + 's';
+                    lineCount++;
+                    totalWords += sentence.length;
+
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'sentence-text';
+
+                    const error = article.errors.find(e => e.index === index);
+                    if (error) {
+                        div.classList.add('has-error');
+                        const errorWord = error.word;
+                        const wordIndex = sentence.indexOf(errorWord);
+                        if (wordIndex !== -1) {
+                            const before = sentence.substring(0, wordIndex);
+                            const after = sentence.substring(wordIndex + errorWord.length);
+                            let html = '';
+                            if (before) html += before;
+                            html += '<span class="token ' + ERROR_TYPES[error.type].class + '">' + errorWord + '</span>';
+                            if (after) html += after;
+                            textSpan.innerHTML = html;
+                        } else {
+                            textSpan.textContent = sentence;
+                        }
+                        div.onclick = () => UI.showCorrection(error, sentence, index);
+                    } else {
+                        div.classList.add('correct');
+                        textSpan.textContent = sentence;
+                        div.onclick = () => UI.logEvent('本句无错误', 'info');
+                    }
+                    div.appendChild(textSpan);
+
+                    const isModified = originalArticle && originalArticle.content[index] !== sentence;
+                    if (isModified) {
+                        const dot = document.createElement('span');
+                        dot.className = 'edited-dot';
+                        div.appendChild(dot);
+                    }
+
+                    content.appendChild(div);
+                });
+
+                document.getElementById('error-count').textContent = article.errors.length;
+                document.getElementById('line-count').textContent = lineCount;
+                document.getElementById('word-count').textContent = totalWords;
+            },
+            updateTaskList: function() {
+                const list = document.getElementById('task-list');
+                list.innerHTML = '';
+                ARTICLES.forEach((article, index) => {
+                    const isCurrent = index === Game.currentArticleIndex;
+                    const task = document.createElement('div');
+                    task.className = 'task-item ' + (isCurrent ? 'task-current' : '');
+                    task.innerHTML = '<div class="task-title">' + article.title + '</div>' +
+                        '<div class="task-meta"><span>' + article.type + '</span><span class="errors">' + article.errors.length + ' ERR</span></div>';
+                    list.appendChild(task);
+                });
+            },
+            showLoading: function() {
+                const loading = document.getElementById('loading');
+                if (loading) loading.classList.remove('hidden');
+            },
+            hideLoading: function() {
+                const loading = document.getElementById('loading');
+                if (loading) loading.classList.add('hidden');
+            }
+        };
+
+        const Game = {
+            stats: {
+                accuracy: 60,
+                stress: 20,
+                xp: 0,
+                level: 1,
+                day: 1,
+                articlesCompleted: 0,
+                skillPoints: 0,
+                careerPoints: 0,
+                totalErrorsChecked: 0,
+                totalErrorsAll: 0,
+                isSubmitting: false
+            },
+            currentArticleIndex: 0,
+            currentArticle: null,
+            gameOver: false,
+            gameStarted: false,
+
+            articlesSinceLastEvent: 0,
+            triggeredEvents: [],
+            todayArticleIndices: [],
+            totalMistakes: 0,
+            unifiedIndex: 0,
+
+            startGame: function() {
+                const intro = document.getElementById('game-intro');
+                if (intro) intro.remove();
+                this.gameStarted = true;
+                this.init();
+            },
+
+            init: function() {
+                UI.showLoading();
+                this.articlesSinceLastEvent = 0;
+                this.triggeredEvents = [];
+                this.totalMistakes = 0;
+
+                var allIndices = [];
+                for (var i = 0; i < ARTICLES.length; i++) allIndices.push(i);
+                // Fisher-Yates 洗牌
+                for (var i = allIndices.length - 1; i > 0; i--) {
+                    var j = Math.floor(Math.random() * (i + 1));
+                    var temp = allIndices[i];
+                    allIndices[i] = allIndices[j];
+                    allIndices[j] = temp;
+                }
+                this.todayArticleIndices = allIndices.slice(0, 3);
+                console.log('今日3篇索引:', this.todayArticleIndices, '长度:', this.todayArticleIndices.length);
+                this.unifiedIndex = 0;
+
+                setTimeout(() => {
+                    this.loadGame();
+                    if (typeof this.stats.careerPoints !== 'number') this.stats.careerPoints = 0;
+                    if (typeof this.stats.totalErrorsChecked !== 'number') this.stats.totalErrorsChecked = 0;
+                    if (typeof this.stats.totalErrorsAll !== 'number') this.stats.totalErrorsAll = 0;
+                    this.startDay();
+                    UI.updateStatus();
+                    UI.hideLoading();
+                }, 800);
+            },
+
+            startDay: function() {
+                this.currentArticleIndex = 0;
+                this.loadArticle();
+                UI.updateTaskList();
+                UI.logEvent('开始工作！今天需要完成3篇稿件', 'info');
+            },
+
+            loadArticle: function() {
+                console.log('loadArticle: currentArticleIndex=', this.currentArticleIndex, '索引=', this.todayArticleIndices[this.currentArticleIndex]);
+                if (this.currentArticleIndex >= this.todayArticleIndices.length) {
+                    console.log('loadArticle: 索引越界, 不加载文章');
+                    return;
+                }
+                const articleIndex = this.todayArticleIndices[this.currentArticleIndex];
+                this.currentArticle = JSON.parse(JSON.stringify(ARTICLES[articleIndex]));
+                UI.renderArticle();
+                UI.updateTaskList();
+                UI.updateStatus();
+            },
+
+            endDay: function() {
+                this.stats.day++;
+                if (this.stats.day > 30) {
+                    this.checkEnding();
+                    return;
+                }
+                this.triggerEvent();
+                this.startDay();
+            },
+
+            checkEnding: function() {
+                let ending;
+                if (this.stats.accuracy < 40) {
+                    ending = ENDINGS.find(e => e.id === 'fired');
+                } else if (this.stats.careerPoints >= 3) {
+                    ending = ENDINGS.find(e => e.id === 'legend');
+                } else if (this.stats.careerPoints <= -2) {
+                    ending = ENDINGS.find(e => e.id === 'career_change');
+                } else {
+                    ending = ENDINGS.find(e => e.id === 'mediocre');
+                }
+                UI.showEnding(ending);
+                this.gameOver = true;
+            },
+
+
+            correctError: function(errorId, correction, index) {
+                if (!this.currentArticle) { UI.logEvent('没有可修改的稿件', 'error'); return; }
+                const error = this.currentArticle.errors.find(e => e.id === errorId);
+                if (!error) return;
+                const isCorrect = correction === error.correct;
+                if (isCorrect) {
+                    const sentence = this.currentArticle.content[index];
+                    this.currentArticle.content[index] = sentence.replace(error.word, correction);
+                    this.currentArticle.errors = this.currentArticle.errors.filter(e => e.id !== errorId);
+                    this.stats.xp += 20;
+                    this.stats.stress = Math.max(0, this.stats.stress - 2);
+                    UI.logEvent('修正了一个错误！', 'success');
+                } else {
+                    this.totalMistakes++;
+                    this.stats.stress += 5;
+                    UI.logEvent('修正错误失败', 'error');
+                }
+                this.checkLevelUp();
+                UI.renderArticle();
+                UI.updateStatus();
+                if (this.currentArticle.errors.length === 0) {
+                    UI.logEvent('所有错误已修正！', 'success');
+                }
+            },
+
+            checkLevelUp: function() {
+                const requiredXp = this.stats.level * 200;
+                if (this.stats.xp >= requiredXp) {
+                    this.stats.level++;
+                    this.stats.skillPoints++;
+                    this.stats.xp -= requiredXp;
+                    this.stats.accuracy = Math.min(100, this.stats.accuracy + 5);
+                    UI.logEvent('升级了！现在是 ' + this.stats.level + ' 级', 'success');
+                }
+            },
+
+            submitArticle: function() {
+                if (this.isSubmitting) {
+                    console.log('正在提交中，忽略重复点击');
+                    return;
+                }
+                this.isSubmitting = true;
+                
+                if (!this.currentArticle) { 
+                    this.isSubmitting = false;
+                    UI.logEvent('没有可提交的稿件', 'error'); 
+                    return; 
+                }
+                
+                const originalArticleIndex = this.todayArticleIndices[this.currentArticleIndex];
+                const originalArticle = ARTICLES[originalArticleIndex];
+                const totalErrors = originalArticle ? originalArticle.errors.length : 3;
+                const remainingErrors = this.currentArticle.errors.length;
+                const fixedErrors = totalErrors - remainingErrors;
+
+                this.stats.totalErrorsChecked += fixedErrors;
+                this.stats.totalErrorsAll += totalErrors;
+                if (this.stats.totalErrorsAll > 0) {
+                    this.stats.accuracy = Math.round((this.stats.totalErrorsChecked / this.stats.totalErrorsAll) * 100);
+                }
+
+                this.stats.articlesCompleted += 1;
+                this.stats.stress = Math.max(0, this.stats.stress - 10);
+                this.stats.xp += 100;
+
+                let rating = '';
+                let emoji = '📝';
+                if (fixedErrors === totalErrors) { rating = '优秀'; emoji = '⭐'; }
+                else if (fixedErrors >= Math.ceil(totalErrors / 2)) { rating = '良好'; emoji = '👍'; }
+                else { rating = '需改进'; emoji = '💪'; }
+
+                this.checkLevelUp();
+                UI.updateStatus(); // 刷新顶部 HUD
+                console.log('提交完成：articlesCompleted=', this.stats.articlesCompleted);
+
+                if (this.stats.articlesCompleted === 1 || this.stats.articlesCompleted === 2) {
+                    UI.showResult({ fixed: fixedErrors, total: totalErrors, rating: rating, emoji: emoji });
+                    UI.logEvent('稿件提交成功！', 'success');
+                    // 弹窗关闭后 nextLevel() 会释放 isSubmitting
+                } else if (this.stats.articlesCompleted === 3) {
+                    this.isSubmitting = false;
+                    this.showUnifiedChoice();
+                }
+            },
+
+            nextLevel: function() {
+                this.isSubmitting = false;
+                console.log('nextLevel 释放锁，currentArticleIndex=', this.currentArticleIndex);
+                console.log('nextLevel: 递增前 currentArticleIndex=', this.currentArticleIndex);
+                this.currentArticleIndex += 1;
+                this.articlesSinceLastEvent = 0;
+                console.log('nextLevel: 递增后 currentArticleIndex=', this.currentArticleIndex, '今日索引数组=', this.todayArticleIndices);
+                this.loadArticle();
+            },
+
+            triggerEvent: function() {
+                if (this.gameOver || !this.gameStarted) return;
+                const forceTrigger = this.articlesSinceLastEvent >= 3;
+                const stressLevel = this.stats.stress;
+                let triggerChance = 0.4;
+                if (stressLevel >= 80) triggerChance = 0.85;
+                else if (stressLevel >= 60) triggerChance = 0.7;
+                else if (stressLevel >= 40) triggerChance = 0.55;
+                else if (stressLevel >= 20) triggerChance = 0.45;
+                if (!forceTrigger && Math.random() > triggerChance) return;
+                let filteredEvents;
+                if (stressLevel >= 70) filteredEvents = EVENTS.filter(e => e.category === 'stress' || e.category === 'boss' || e.category === 'author');
+                else if (stressLevel >= 40) filteredEvents = EVENTS;
+                else {
+                    filteredEvents = EVENTS.filter(e => e.category === 'colleague' || e.category === 'family' || (e.category === 'boss' && e.icon === '🌟'));
+                    if (filteredEvents.length === 0) filteredEvents = EVENTS;
+                }
+                let availableEvents = filteredEvents.filter(e => !this.triggeredEvents.includes(e.title));
+                if (availableEvents.length === 0) {
+                    this.triggeredEvents = [];
+                    availableEvents = filteredEvents;
+                }
+                const event = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+                this.triggeredEvents.push(event.title);
+                if (this.triggeredEvents.length > 10) this.triggeredEvents.shift();
+                this.articlesSinceLastEvent = 0;
+
+                UI.showEvent(event);
+            },
+
+            processEventChoice: function(event, choice) {
+                Object.keys(choice.effect).forEach(key => {
+                    if (typeof this.stats[key] === 'number') {
+                        this.stats[key] = Math.max(0, Math.min(100, this.stats[key] + choice.effect[key]));
+                    }
+                });
+                if (typeof choice.careerPoints === 'number') {
+                    this.stats.careerPoints += choice.careerPoints;
+                }
+                UI.logEvent(choice.log, 'info');
+                UI.updateStatus();
+            },
+
+            saveGame: function() {
+                localStorage.setItem('editorSimulatorSave', JSON.stringify(this.stats));
+                UI.logEvent('游戏已保存', 'success');
+            },
+
+            loadGame: function() {
+                const save = localStorage.getItem('editorSimulatorSave');
+                if (save) {
+                    this.stats = JSON.parse(save);
+                    UI.logEvent('游戏已加载', 'info');
+                }
+            },
+
+
+            shareGame: function() {
+                const url = window.location.href;
+                if (navigator.share) {
+                    navigator.share({ title: '编辑模拟器 - 终极版', text: '来体验编辑模拟器游戏，感受编辑的日常工作！', url: url });
+                } else {
+                    navigator.clipboard.writeText(url).then(() => UI.logEvent('游戏链接已复制到剪贴板', 'success'));
+                }
+            },
+
+            showSettings: function() {
+                const settings = document.createElement('div');
+                settings.className = 'modal-overlay';
+                settings.style.display = 'flex';
+                settings.innerHTML = '<div class="tech-modal" style="width:360px"><div class="modal-header blue"><div class="modal-title">游戏设置</div></div><div class="modal-body"><div style="margin-bottom:12px"><label style="display:block;font-size:12px;color:var(--text-muted);margin-bottom:4px">游戏难度</label><select id="difficulty" style="width:100%;padding:8px;background:var(--bg-tertiary);border:1px solid var(--border-primary);border-radius:var(--radius-md);color:var(--text-primary);font-family:inherit"><option value="easy">简单</option><option value="normal" selected>普通</option><option value="hard">困难</option></select></div><div><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary);cursor:pointer"><input type="checkbox" id="sound" checked style="accent-color:var(--accent-blue)"> 启用音效</label></div></div><div class="modal-footer"><button class="btn btn-blue" onclick="Game.applySettings(); this.closest(\'.modal-overlay\').remove()">应用</button></div></div>';
+                document.body.appendChild(settings);
+            },
+
+            applySettings: function() {
+                const difficulty = document.getElementById('difficulty').value;
+                switch(difficulty) {
+                    case 'easy': this.stats.stress = 10; break;
+                    case 'normal': this.stats.stress = 20; break;
+                    case 'hard': this.stats.stress = 30; break;
+                }
+                UI.updateStatus();
+                UI.logEvent('游戏设置已更新', 'success');
+            },
+
+            showTutorial: function() {
+                const tutorial = document.createElement('div');
+                tutorial.className = 'modal-overlay';
+                tutorial.style.display = 'flex';
+                tutorial.innerHTML = '<div class="tech-modal" style="width:360px;max-height:80vh;overflow-y:auto"><div class="modal-header blue"><div class="modal-title">游戏教程</div></div><div class="modal-body"><div style="margin-bottom:16px"><h4 style="color:var(--accent-blue);font-size:14px;font-weight:600;margin-bottom:6px">基本操作</h4><p style="font-size:13px;color:var(--text-secondary);line-height:1.6">点击文章中的错误文字，然后选择正确的修改方案。</p></div><div style="margin-bottom:16px"><h4 style="color:var(--accent-blue);font-size:14px;font-weight:600;margin-bottom:6px">状态管理</h4><p style="font-size:13px;color:var(--text-secondary);line-height:1.6">注意你的编辑质量、压力值和专注度，它们会影响游戏结局。</p></div><div style="margin-bottom:16px"><h4 style="color:var(--accent-blue);font-size:14px;font-weight:600;margin-bottom:6px">技能和道具</h4><p style="font-size:13px;color:var(--text-secondary);line-height:1.6">升级后获得技能点，使用道具来提升状态。</p></div><div style="margin-bottom:16px"><h4 style="color:var(--accent-blue);font-size:14px;font-weight:600;margin-bottom:6px">事件系统</h4><p style="font-size:13px;color:var(--text-secondary);line-height:1.6">完成稿件后会触发随机事件，你的选择会影响游戏进程。</p></div></div><div class="modal-footer"><button class="btn btn-blue" onclick="this.closest(\'.modal-overlay\').remove()">我知道了</button></div></div>';
+                document.body.appendChild(tutorial);
+            },
+
+            showAbout: function() {
+                const about = document.createElement('div');
+                about.className = 'modal-overlay';
+                about.style.display = 'flex';
+                about.innerHTML = '<div class="tech-modal" style="width:320px"><div class="modal-header blue"><div class="modal-title">关于游戏</div></div><div class="modal-body"><p style="font-size:14px;color:var(--text-primary);margin-bottom:4px">编辑模拟器 - 终极版</p><p style="font-size:12px;color:var(--text-muted);margin-bottom:12px;font-family:JetBrains Mono,monospace">版本: 1.0.0</p><p style="font-size:13px;color:var(--text-secondary);line-height:1.6">一个模拟编辑日常工作的网页游戏，包含稿件校对、技能升级、事件系统等功能。</p></div><div class="modal-footer"><button class="btn btn-ghost" onclick="this.closest(\'.modal-overlay\').remove()">关闭</button></div></div>';
+                document.body.appendChild(about);
+            },
+
+            showUnifiedChoice: function() {
+                this.unifiedIndex = 0;
+                document.getElementById('modal-unified').classList.remove('hidden');
+                this.renderUnifiedChoice();
+            },
+
+            renderUnifiedChoice: function() {
+                if (this.unifiedIndex >= UNIFIED_CHOICES.length) {
+                    document.getElementById('modal-unified').classList.add('hidden');
+                    this.checkEnding();
+                    return;
+                }
+
+                const data = UNIFIED_CHOICES[this.unifiedIndex];
+                document.getElementById('unified-question').textContent = data.question;
+                document.getElementById('unified-progress').textContent = (this.unifiedIndex + 1) + ' / ' + UNIFIED_CHOICES.length;
+
+                const container = document.getElementById('unified-choices');
+                container.innerHTML = '';
+
+                const self = this;
+                data.choices.forEach(choice => {
+                    const btn = document.createElement('button');
+                    btn.className = 'event-choice-btn';
+                    btn.textContent = choice.text;
+                    btn.onclick = function() {
+                        if (typeof choice.careerEffect === 'number') {
+                            self.stats.careerPoints += choice.careerEffect;
+                        }
+                        self.unifiedIndex++;
+                        self.renderUnifiedChoice();
+                    };
+                    container.appendChild(btn);
+                });
+            }
+        };
+
+        window.onload = function() {
+            Game.init();
+        };
+
+        window.onerror = function(message, source, lineno, colno, error) {
+            console.error('游戏错误:', message, '在', source, '第', lineno, '行');
+            const errorDiv = document.createElement('div');
+            errorDiv.style.cssText = 'position:fixed;bottom:16px;right:16px;background:var(--accent-red);color:white;padding:12px 16px;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);z-index:9999;max-width:320px;font-size:13px;';
+            errorDiv.innerHTML = '<h3 style="font-weight:600;margin-bottom:6px">游戏错误</h3><p style="margin-bottom:4px">' + message + '</p><p style="font-size:11px;opacity:0.8">' + source + ':' + lineno + '</p><button style="margin-top:8px;font-size:11px;background:white;color:var(--accent-red);padding:4px 10px;border:none;border-radius:4px;cursor:pointer;" onclick="this.closest(\'div\').remove()">关闭</button>';
+            document.body.appendChild(errorDiv);
+            return true;
+        };
+    </script>
+</body>
+</html>
